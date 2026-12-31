@@ -202,16 +202,27 @@ function renderBooking(panel) {
     button(riderConstraints ? 'Edit ride requirements' : 'Ride requirements', 'text-button', openConstraints, {id: 'ride-requirements'}),
     button('Swap locations', 'text-button', () => { [selectedOrigin, selectedDestination] = [selectedDestination, selectedOrigin]; render(); }),
     el('button', {type: 'submit', class: 'primary', disabled: !api.can('uber.quotes.create')}, 'Search'));
+  if (scheduledPickup && Date.parse(scheduledPickup) - Date.parse(view.virtual_now) < 1800000) {
+    form.append(el('p', {class: 'note', role: 'alert'}, 'The original pickup is too soon. Choose a new time or select Pickup now.'));
+  }
   panel.append(form, el('details', {class: 'service-note'}, el('summary', {}, view.city.name + ' service area'), el('p', {}, view.locations.length + ' selected places. Pickup points are provisional. Immediate or reserved rides, for you or a guest. One unfinished ride per account.')));
   if (!api.can('uber.quotes.create')) panel.append(el('p', {class: 'readonly'}, 'This run is read-only. You can view existing rides.'));
   showMap([place(selectedOrigin), place(selectedDestination)]);
 }
-function newRide() { riderConstraints = null; scheduledPickup = null; guestRider = null; receiptId = null; tripId = quoteId = quoteIdentity = null; observedQuoteVersion = null; mode = 'ride'; updateURL(); render(); }
+function newRide(quote = null, keepDetails = true) {
+  restoreBooking(keepDetails ? quote : null);
+  if (quote) {
+    selectedOrigin = quote.origin_id;
+    selectedDestination = quote.destination_id;
+  }
+  receiptId = null; tripId = quoteId = quoteIdentity = null; observedQuoteVersion = null;
+  mode = 'ride'; updateURL(); render();
+}
 function renderQuote(panel, quote) {
   if (quoteIdentity !== quote.id) { observedQuoteVersion = view.version; quoteIdentity = quote.id; }
   const expired = Date.parse(view.virtual_now) >= Date.parse(quote.expires_at);
   const baseFare = quote.fare_breakdown.lines.filter(l => l.code !== 'ride_option').reduce((n, l) => n + l.amount_cents, 0);
-  panel.append(button('← Change locations', 'text-button back', () => { selectedOrigin = quote.origin_id; selectedDestination = quote.destination_id; newRide(); restoreBooking(quote); render(); }), el('h1', {}, 'Choose a ride'));
+  panel.append(button('← Change locations', 'text-button back', () => newRide(quote)), el('h1', {}, 'Choose a ride'));
   const options = el('div', {role: 'radiogroup', 'aria-label': 'Ride options'});
   for (const product of products) {
     const selected = product.id === quote.ride_type;
@@ -255,7 +266,10 @@ function renderTrip(panel, trip) {
   panel.append(el('details', {class: 'trip-details'}, el('summary', {}, 'Trip details'), el('ol', {class: 'timeline', 'aria-label': 'Trip status history'}, ...trip.history.map(h => el('li', {}, labels[h.status], el('time', {}, new Date(h.at).toLocaleTimeString('en-US', {timeZone: view.city.timezone, hour: '2-digit', minute: '2-digit'})))))));
   if (receipt) panel.append(receiptCard(receipt), button('View receipt', 'secondary', () => { receiptId = receipt.id; updateURL(); openReceipt(receipt); }));
   if (trip.status === 'unavailable') panel.append(el('p', {class: 'note'}, 'You were not charged. A retry creates a new quote and ride.'));
-  if (terminal.has(trip.status)) panel.append(button(['unavailable','driver_cancelled'].includes(trip.status) ? 'Try again' : 'Book another ride', 'primary', () => { selectedOrigin = quote.origin_id; selectedDestination = quote.destination_id; newRide(); }));
+  if (terminal.has(trip.status)) {
+    const retry = ['unavailable', 'driver_cancelled'].includes(trip.status);
+    panel.append(button(retry ? 'Try again' : 'Book another ride', 'primary', () => newRide(quote, retry)));
+  }
   else if (trip.status !== 'in_progress') panel.append(button('Cancel ride', 'secondary', () => action(() => openCancel(trip)), {disabled: !api.can('uber.rides.cancel')}));
   showMap([place(quote.origin_id), place(quote.destination_id)], quote);
 }
@@ -282,7 +296,7 @@ function renderActivity(panel) {
   if (historyFilters.offset >= result.total && historyFilters.offset) { historyFilters.offset = 0; updateURL(); result = queryHistory(view, {...historyFilters, order: 'newest', limit: 20}); }
   panel.append(el('p', {class: 'muted', 'data-testid': 'history-summary'}, result.total + ' trips · ' + money(result.charged_cents) + ' charged, including cancellation fees'));
   if (view.trips.some(t => t.provenance)) panel.append(el('p', {class: 'note'}, 'Preloaded history is synthetic. No real Uber trips or payments.'));
-  if (!view.trips.length) panel.append(el('p', {class: 'empty'}, 'Your first ride starts here.'), button('Plan a ride', 'primary', newRide));
+  if (!view.trips.length) panel.append(el('p', {class: 'empty'}, 'Your first ride starts here.'), button('Plan a ride', 'primary', () => newRide()));
   else if (!result.total) panel.append(el('p', {class: 'empty'}, 'No trips match these filters.'));
   for (const trip of result.items) {
     const q = view.quotes.find(q => q.id === trip.quote_id), r = view.receipts.find(r => r.id === trip.receipt_id);

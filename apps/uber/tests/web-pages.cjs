@@ -102,6 +102,7 @@ const initial = require('../fixtures/clock.json').initial_time;
     await page.reload(); await page.locator('[data-product=xl][aria-checked=true]').waitFor();
     check('Quote reload restores route fields and product', await page.getByLabel('Pickup location', {exact: true}).inputValue() === pickup.name && await page.getByLabel('Dropoff location', {exact: true}).inputValue() === destination.name);
     await page.setViewportSize({width: 390, height: 844}); await shot('mobile-options');
+    check('Mobile map labels provisional stops', await page.locator('.map-key').filter({hasText: 'Pickup and dropoff points are provisional.'}).isVisible());
     check('Mobile options have no horizontal overflow', await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await page.setViewportSize({width: 1440, height: 1000});
     await page.getByRole('button', {name: 'Confirm ride', exact: true}).click();

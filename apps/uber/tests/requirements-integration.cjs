@@ -21,7 +21,17 @@ const registry=path.resolve(__dirname,'../registry.json'),out=path.resolve(__dir
    const denied=await agent.call('env.apply_event',{event:{event_id:'forged',at:require('../fixtures/clock.json').initial_time,operation:'uber.ride.transition',payload:{trip_id:'trip-1',status:'driver_cancelled'}},expected_version:(await snapshot()).version});check('Agent cannot inject driver cancellation',denied.status==='permission_denied');
    async function drive(){for(let i=0;i<10;i++){const s=await snapshot(),a=nextAction(s.snapshot,'driver-cancellation');if(!a)return;assert.equal((await infra.call(a.name,{...a.args,expected_version:s.version})).status,'committed');}}
    await drive();await page.locator('[data-status=driver_cancelled]').waitFor();await shot('driver-cancelled');await page.getByRole('button',{name:'View receipt',exact:true}).click();await page.locator('#receipt-dialog[open]').waitFor();await shot('zero-receipt');const receipt=(await agent.call('uber.view.get')).receipts[0];check('Driver cancellation settles zero with retained constraints',receipt.amount_cents===0&&receipt.constraints.passenger_count===6);await page.getByRole('button',{name:'Close receipt',exact:true}).click();
-   await page.getByRole('button',{name:'Try again',exact:true}).click();await page.getByRole('button',{name:'Search',exact:true}).click();await page.getByRole('button',{name:'Confirm ride',exact:true}).click();await page.locator('[data-status=requested]').waitFor();await drive();await page.locator('[data-status=completed]').waitFor();await shot('retry-completed');check('Retry completes with a separate receipt',(await agent.call('uber.view.get')).receipts.length===2);
+   await page.getByRole('button',{name:'Try again',exact:true}).click();
+   check('Retry labels provisional stops',await page.locator('.map-key').filter({hasText:'Pickup and dropoff points are provisional.'}).isVisible());
+   await page.getByRole('button',{name:'Search',exact:true}).click();
+   await page.locator('[data-product=xl][aria-checked=true]').waitFor();
+   const retry=(await agent.call('uber.view.get')).quotes.at(-1);
+   assert.deepEqual(retry.constraints,receipt.constraints);
+   check('Retry preserves six passengers, budget and vehicle preference',retry.ride_type==='xl'&&retry.constraints.passenger_count===6&&retry.constraints.max_fare_cents===10000&&retry.constraints.preference==='large_vehicle');
+   await page.getByRole('button',{name:'Confirm ride',exact:true}).click();await page.locator('[data-status=requested]').waitFor();await drive();await page.locator('[data-status=completed]').waitFor();await shot('retry-completed');
+   const receipts=(await agent.call('uber.view.get')).receipts;
+   assert.deepEqual(receipts[1].constraints,retry.constraints);
+   check('Retry completes with a separate receipt',receipts.length===2&&receipts[1].trip_id!==receipt.trip_id&&receipts[1].amount_cents===retry.fare_cents);
    check('No browser errors or external requests',!errors.length&&!external.length);fs.writeFileSync(path.join(out,city.id+'-state.json'),JSON.stringify((await snapshot()).snapshot,null,2)+'\n');entry.passed=true;
   }catch(e){if(page){await page.screenshot({path:path.join(out,city.id+'-failure.png'),fullPage:true}).catch(()=>{});entry.failure_body=await page.locator('body').innerText().catch(()=>'');}throw e;}
   finally{await context?.close();await agent?.close();await infra?.close();await host?.close();fs.rmSync(stateDir,{recursive:true,force:true});}

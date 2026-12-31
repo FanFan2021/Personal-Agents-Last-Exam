@@ -23,7 +23,7 @@ Requirements are copied from quote to trip and receipt and checked during seed v
 
 Infra can send `uber.ride.transition` with status `driver_cancelled` from matched, arriving or arrived. It is forbidden before driver assignment, after starting, or after settlement. The history actor remains Infra; the business reason is Driver cancelled. The terminal trip gets exactly one zero-dollar cancellation receipt with `not_charged`. Rider cancellation still uses its own fee-preview/consent tools.
 
-The GUI shows **Your driver cancelled**, a receipt and **Try again**. Retry creates a new quote and order with explicit rider confirmation. Starting a new ride clears old requirements/guest/reservation drafts; review the new details before confirming. There is no automatic rematching or no-show penalty.
+The GUI shows **Your driver cancelled**, a receipt and **Try again**. After a driver cancellation or no availability, retry restores the route, rider, requirements and pickup time for review. If the pickup is too soon, the rider must change it or explicitly choose Pickup now. Search rechecks eligibility and prices. A new order requires explicit confirmation. **Book another ride** clears the requirements, guest and reservation drafts. There is no automatic rematching or no-show penalty.
 
 For a demonstration, start with `--scenario driver-cancellation`. The first nonhistorical ride cancels after matching; a subsequent explicit retry completes. Agent callers cannot inject this event. Use a fresh `uber-CITY-v9` run after upgrading; pre-0.8.0 runtime envelopes are not migrated.
 
