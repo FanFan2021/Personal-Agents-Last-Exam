@@ -1,4 +1,0 @@
-completed: PASS (browser actions, MCP inspection, reload, mobile)
-free-cancellation: PASS (browser actions, MCP inspection, reload, mobile)
-paid-cancellation: PASS (browser actions, MCP inspection, reload, mobile)
-unavailable-retry: PASS (browser actions, MCP inspection, reload, mobile)

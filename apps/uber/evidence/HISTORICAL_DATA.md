@@ -1,27 +1,20 @@
-# Historical evaluation data: implemented synthetic dataset
+# Evaluation data
 
-Uber 0.7.0 retains the baseline introduced in 0.4.0: **336 synthetic trips, 336 quotes, and 312 receipts per city** covering all 24 months of 2025–2026. The data can be imported through Infra, queried through the rider GUI and Agent MCP, and restored with reset after new activity. See the [dataset and operating instructions](../data/history/README.md), [monthly coverage](../data/history/coverage.json), and [input/artifact hashes](../data/history/manifest.json).
+The [geography index](../data/history/reference-anchors.json) records real public places and road networks from dated December 2026 OpenStreetMap snapshots. City collection manifests identify the extracts and hashes. OSRM derives static route lengths and travel times. USGS Topo images are display assets. Geography is fixed across the simulation and does not establish conditions on historical trip dates.
 
-## Implemented
+Private Uber account records are unavailable. Synthetic accounts protect rider privacy and allow exact reset. Each pilot contains 336 trips, 336 quotes and 312 receipts over 24 months. Across ten independent accounts this is 3,360 trips, 3,360 quotes and 3,120 receipts. The trip and receipt records are entirely synthetic. Fares and demand patterns are authored.
 
-- Fixed-seed generation through the same quote, booking, cancellation, driver-event, and settlement handlers as live simulated rides.
-- 264 completed rides, 24 free cancellations, 24 paid cancellations, and 24 unavailable attempts followed by successful retries.
-- Record-level synthetic provenance, separate reused OSM source attribution, and a runtime-compatible provenance bundle.
-- Full-period default virtual time of January 1, 2027 at local midnight (05:00 UTC New York, 06:00 UTC Chicago, 08:00 UTC Pacific cities); configurable cutoff imports only complete chains ending strictly before evaluation start.
-- Month/status/place/identifier queries, ordering, pagination, and filtered charged totals shared between GUI and MCP.
-- Dated receipts, reload persistence, new rides on top of history, and reset to the imported data, provenance, and virtual clock.
-- Determinism, schema/link/fare/timeline checks; real MCP and browser import/query/reset evidence in the [current delivery index](README.md).
+The unit is one distinct local calendar date with at least one trip created, including cancelled and unavailable requests. Convert each trip's `created_at` to its city timezone, take the date, and count the set across 2025 and 2026. The gap count is 730 minus that count. Every month has records. Per-city coverage reports include monthly breakdowns. Use the city-specific [generation and cutoff commands](../data/history/README.md) to reproduce the reports. Never sum local date counts into a single national rider history.
 
-The runtime counts trips as primary `records` (336); quotes and receipts bring the associated business-object count to 984. Empty smoke fixtures still declare zero records. Each historical import supplies its own exact trip count, including when a cutoff selects a smaller subset.
-
-## Remaining acceptance work
-
-The [repository contract](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/blob/main/docs/submission-evidence.md#3-environment-dataset-coverage) requires realistic coverage from 2025-01-01 through 2026-12-31, source provenance, monthly/source reporting, and demonstrated loading/retrieval. Where earlier website history cannot be retrieved, it permits real source material around November 2026 as an anchor with synthetic completion of unavailable periods. This does not require a record every day or private Uber account histories.
-
-The **synthetic coverage and technical import/retrieval work are implemented**. The following remain open:
-
-1. A November 10, 2026 public Uber product-context reference is now documented in [reference-anchors.json](../data/history/reference-anchors.json), with source dates and response hash. It does not establish observed rider activity or city-specific fares. Reviewer acceptance of its adequacy or additional calibration is still required; December OSM geography alone is insufficient.
-2. Obtain human review of travel patterns, distribution, realism, provenance, and license use. Fixed monthly cancellation/unavailability coverage is an authored benchmark assumption, not an observed user distribution.
-3. Confirm whether the reviewer accepts applying frozen 2026 places/routes and current authored simulation prices across earlier dates. Historical venue availability, traffic, and actual Uber fares are not established.
-
-All generated events remain synthetic, including future-dated portions relative to authoring. Dataset review status remains `pending`; passing automated checks does not constitute final Environment acceptance.
+| Pilot and coverage | Zone | First date | Last date | Active dates | Gaps | Inputs |
+| --- | --- | --- | --- | ---: | ---: | --- |
+| [Chicago](../data/history/coverage.json) | America/Chicago | 2025-01-01 | 2026-12-30 | 312 | 418 | [Hashes](../data/history/manifest.json) |
+| [New York](../data/cities/new-york/history/coverage.json) | America/New_York | 2025-01-01 | 2026-12-30 | 312 | 418 | [Hashes](../data/cities/new-york/history/manifest.json) |
+| [Los Angeles](../data/cities/los-angeles/history/coverage.json) | America/Los_Angeles | 2025-01-01 | 2026-12-30 | 312 | 418 | [Hashes](../data/cities/los-angeles/history/manifest.json) |
+| [San Francisco](../data/cities/san-francisco/history/coverage.json) | America/Los_Angeles | 2025-01-01 | 2026-12-30 | 312 | 418 | [Hashes](../data/cities/san-francisco/history/manifest.json) |
+| [Seattle](../data/cities/seattle/history/coverage.json) | America/Los_Angeles | 2025-01-01 | 2026-12-30 | 312 | 418 | [Hashes](../data/cities/seattle/history/manifest.json) |
+| [Boston](../data/cities/boston/history/coverage.json) | America/New_York | 2025-01-01 | 2026-12-30 | 312 | 418 | [Hashes](../data/cities/boston/history/manifest.json) |
+| [Washington, DC](../data/cities/washington-dc/history/coverage.json) | America/New_York | 2025-01-01 | 2026-12-30 | 312 | 418 | [Hashes](../data/cities/washington-dc/history/manifest.json) |
+| [Miami](../data/cities/miami/history/coverage.json) | America/New_York | 2025-01-01 | 2026-12-30 | 312 | 418 | [Hashes](../data/cities/miami/history/manifest.json) |
+| [Dallas](../data/cities/dallas/history/coverage.json) | America/Chicago | 2025-01-01 | 2026-12-30 | 312 | 418 | [Hashes](../data/cities/dallas/history/manifest.json) |
+| [Atlanta](../data/cities/atlanta/history/coverage.json) | America/New_York | 2025-01-01 | 2026-12-30 | 312 | 418 | [Hashes](../data/cities/atlanta/history/manifest.json) |
