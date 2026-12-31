@@ -31,7 +31,7 @@
           "default_as_of": "2027-01-01T08:00:00.000Z",
           "monthly_days_min": 10,
           "monthly_days_max": 17,
-          "reference_status": "November 10, 2026 public Uber product-context anchor is documented in reference-anchors.json; trips and fares remain synthetic and uncalibrated. Human source-adequacy and realism review remain pending.",
+          "reference_status": "Dated public OSM places and roads are indexed in reference-anchors.json. Private trip histories and fares are synthetic for privacy and repeatability.",
           "city": "seattle",
           "as_of": "2027-01-01T08:00:00.000Z"
         }
@@ -40,7 +40,7 @@
     {
       "source_id": "osm",
       "kind": "reused",
-      "description": "OpenStreetMap places and road routes for Seattle, extracted from a frozen BBBike PBF.",
+      "description": "OpenStreetMap places and road routes for Seattle, OSM snapshot 2026-12-12T00:00:00Z.",
       "uri": "https://download.bbbike.org/osm/bbbike/Seattle/Seattle.osm.pbf",
       "license": "ODbL-1.0",
       "usage": "permitted",
@@ -65,6 +65,6 @@
   "review": {
     "status": "pending",
     "reviewer": null,
-    "notes": "November 10, 2026 public Uber product-context anchor is documented in reference-anchors.json; trips and fares remain synthetic and uncalibrated. Human source-adequacy and realism review remain pending."
+    "notes": "Dated public OSM places and roads are indexed in reference-anchors.json. Private trip histories and fares are synthetic for privacy and repeatability."
   }
 }

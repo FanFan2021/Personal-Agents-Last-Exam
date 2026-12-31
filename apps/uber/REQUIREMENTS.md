@@ -1,6 +1,6 @@
 # Rider requirements and driver cancellation
 
-App 0.7.0 closes the original proposal's supported rider constraints and driver-cancellation paths. All cities share the rules below. They are authored simulation rules rather than production Uber guarantees.
+App 0.8.0 closes the original proposal's supported rider constraints and driver-cancellation paths. All cities share the rules below. They are authored simulation rules rather than production Uber guarantees.
 
 ## Rider requirements
 
@@ -25,7 +25,7 @@ Infra can send `uber.ride.transition` with status `driver_cancelled` from matche
 
 The GUI shows **Your driver cancelled**, a receipt and **Try again**. Retry creates a new quote and order with explicit rider confirmation. Starting a new ride clears old requirements/guest/reservation drafts; review the new details before confirming. There is no automatic rematching or no-show penalty.
 
-For a demonstration, start with `--scenario driver-cancellation`. The first nonhistorical ride cancels after matching; a subsequent explicit retry completes. Agent callers cannot inject this event. Use a fresh `uber-CITY-v8` run after upgrading; pre-0.7.0 runtime envelopes are not migrated.
+For a demonstration, start with `--scenario driver-cancellation`. The first nonhistorical ride cancels after matching; a subsequent explicit retry completes. Agent callers cannot inject this event. Use a fresh `uber-CITY-v9` run after upgrading; pre-0.8.0 runtime envelopes are not migrated.
 
 ## Verification
 
@@ -34,4 +34,4 @@ node apps/uber/tests/requirements.test.cjs
 node apps/uber/tests/requirements-integration.cjs
 ```
 
-Business checks cover constraints, exact budget/deadline boundaries, stale deadline rejection, immutable receipt metadata, forbidden driver transitions and retry. Five-city browser tests cover impossible-budget failure without a quote, six-person XL eligibility, disabled incompatible choices, reload, forbidden Agent administration, driver cancellation, receipt, and successful explicit retry. Evidence contains ordered screenshots, persisted states and independent MCP reads. These are environment acceptance checks, not model-agent benchmark scores.
+Business checks cover constraints, exact budget/deadline boundaries, stale deadline rejection, immutable receipt metadata, forbidden driver transitions and retry. Ten-city browser tests cover impossible-budget failure without a quote, six-person XL eligibility, disabled incompatible choices, reload, forbidden Agent administration, driver cancellation, receipt, and successful explicit retry. Evidence contains ordered screenshots, persisted states and independent MCP reads. These are environment acceptance checks, not model-agent benchmark scores.

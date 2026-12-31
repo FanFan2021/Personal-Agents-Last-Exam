@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "app_id": "uber",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "core_api_version": "1.2.0",
   "maintainer": {
     "contact": "Repository issue / PR tagged app:uber"
@@ -36,7 +36,7 @@
   "limitations": [
     "Offline simulation only; no production Uber integration or real payments.",
     "Synthetic pricing and dispatch. Provisional road-center endpoints do not establish legal curb access.",
-    "Five bounded city pilots with 296 provisional places, four simulated products, supported rider constraints, reservations/guest rides and synthetic 2025\u20132026 history. Authenticated reference alternatives, historical calibration and human realism/curb review remain pending."
+    "Ten bounded city pilots with 614 provisional places, four simulated products, supported rider constraints, reservations/guest rides and synthetic 2025\u20132026 history. Sign-in pages are excluded from layout scoring. Curbs are unverified. Private rides are synthetic."
   ],
   "dataset": "contribution/dataset.json",
   "contribution": "contribution/contribution.json"

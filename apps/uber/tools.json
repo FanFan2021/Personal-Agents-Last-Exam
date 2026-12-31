@@ -373,7 +373,12 @@
                     "uber-new-york-history-v1",
                     "uber-los-angeles-history-v1",
                     "uber-san-francisco-history-v1",
-                    "uber-seattle-history-v1"
+                    "uber-seattle-history-v1",
+                    "uber-boston-history-v1",
+                    "uber-washington-dc-history-v1",
+                    "uber-miami-history-v1",
+                    "uber-dallas-history-v1",
+                    "uber-atlanta-history-v1"
                   ]
                 },
                 "source_id": {
@@ -674,7 +679,12 @@
                     "uber-new-york-history-v1",
                     "uber-los-angeles-history-v1",
                     "uber-san-francisco-history-v1",
-                    "uber-seattle-history-v1"
+                    "uber-seattle-history-v1",
+                    "uber-boston-history-v1",
+                    "uber-washington-dc-history-v1",
+                    "uber-miami-history-v1",
+                    "uber-dallas-history-v1",
+                    "uber-atlanta-history-v1"
                   ]
                 },
                 "source_id": {
@@ -947,7 +957,12 @@
                     "uber-new-york-history-v1",
                     "uber-los-angeles-history-v1",
                     "uber-san-francisco-history-v1",
-                    "uber-seattle-history-v1"
+                    "uber-seattle-history-v1",
+                    "uber-boston-history-v1",
+                    "uber-washington-dc-history-v1",
+                    "uber-miami-history-v1",
+                    "uber-dallas-history-v1",
+                    "uber-atlanta-history-v1"
                   ]
                 },
                 "source_id": {
@@ -1047,7 +1062,7 @@
   },
   {
     "name": "uber.rides.list",
-    "description": "Query rider trips by the selected city\u2019s calendar month, status, place name, trip ID or receipt ID. Supports pagination and newest-first ordering; charged_cents totals all filtered receipts before pagination.",
+    "description": "Query rider trips by the selected city’s calendar month, status, place name, trip ID or receipt ID. Supports pagination and newest-first ordering; charged_cents totals all filtered receipts before pagination.",
     "scope": "uber.rides.list",
     "resource_target": "current account",
     "read_only": true,
@@ -1253,7 +1268,12 @@
                       "uber-new-york-history-v1",
                       "uber-los-angeles-history-v1",
                       "uber-san-francisco-history-v1",
-                      "uber-seattle-history-v1"
+                      "uber-seattle-history-v1",
+                      "uber-boston-history-v1",
+                      "uber-washington-dc-history-v1",
+                      "uber-miami-history-v1",
+                      "uber-dallas-history-v1",
+                      "uber-atlanta-history-v1"
                     ]
                   },
                   "source_id": {
@@ -1684,7 +1704,12 @@
                     "uber-new-york-history-v1",
                     "uber-los-angeles-history-v1",
                     "uber-san-francisco-history-v1",
-                    "uber-seattle-history-v1"
+                    "uber-seattle-history-v1",
+                    "uber-boston-history-v1",
+                    "uber-washington-dc-history-v1",
+                    "uber-miami-history-v1",
+                    "uber-dallas-history-v1",
+                    "uber-atlanta-history-v1"
                   ]
                 },
                 "source_id": {
@@ -1876,7 +1901,12 @@
                     "uber-new-york-history-v1",
                     "uber-los-angeles-history-v1",
                     "uber-san-francisco-history-v1",
-                    "uber-seattle-history-v1"
+                    "uber-seattle-history-v1",
+                    "uber-boston-history-v1",
+                    "uber-washington-dc-history-v1",
+                    "uber-miami-history-v1",
+                    "uber-dallas-history-v1",
+                    "uber-atlanta-history-v1"
                   ]
                 },
                 "source_id": {
@@ -2127,7 +2157,12 @@
                     "uber-new-york-history-v1",
                     "uber-los-angeles-history-v1",
                     "uber-san-francisco-history-v1",
-                    "uber-seattle-history-v1"
+                    "uber-seattle-history-v1",
+                    "uber-boston-history-v1",
+                    "uber-washington-dc-history-v1",
+                    "uber-miami-history-v1",
+                    "uber-dallas-history-v1",
+                    "uber-atlanta-history-v1"
                   ]
                 },
                 "source_id": {
@@ -2453,7 +2488,12 @@
                       "uber-new-york-history-v1",
                       "uber-los-angeles-history-v1",
                       "uber-san-francisco-history-v1",
-                      "uber-seattle-history-v1"
+                      "uber-seattle-history-v1",
+                      "uber-boston-history-v1",
+                      "uber-washington-dc-history-v1",
+                      "uber-miami-history-v1",
+                      "uber-dallas-history-v1",
+                      "uber-atlanta-history-v1"
                     ]
                   },
                   "source_id": {
@@ -2675,7 +2715,12 @@
                       "uber-new-york-history-v1",
                       "uber-los-angeles-history-v1",
                       "uber-san-francisco-history-v1",
-                      "uber-seattle-history-v1"
+                      "uber-seattle-history-v1",
+                      "uber-boston-history-v1",
+                      "uber-washington-dc-history-v1",
+                      "uber-miami-history-v1",
+                      "uber-dallas-history-v1",
+                      "uber-atlanta-history-v1"
                     ]
                   },
                   "source_id": {
@@ -2871,7 +2916,12 @@
                       "uber-new-york-history-v1",
                       "uber-los-angeles-history-v1",
                       "uber-san-francisco-history-v1",
-                      "uber-seattle-history-v1"
+                      "uber-seattle-history-v1",
+                      "uber-boston-history-v1",
+                      "uber-washington-dc-history-v1",
+                      "uber-miami-history-v1",
+                      "uber-dallas-history-v1",
+                      "uber-atlanta-history-v1"
                     ]
                   },
                   "source_id": {
@@ -3023,7 +3073,12 @@
                 "new-york",
                 "los-angeles",
                 "san-francisco",
-                "seattle"
+                "seattle",
+                "boston",
+                "washington-dc",
+                "miami",
+                "dallas",
+                "atlanta"
               ]
             },
             "name": {
@@ -3102,7 +3157,7 @@
   },
   {
     "name": "uber.cities.list",
-    "description": "List the five city pilots, readiness, timezone, service area, and the current run city. City selection is a trusted seed/launcher operation.",
+    "description": "List the ten city pilots, readiness, timezone, service area, and the current run city. City selection is a trusted seed/launcher operation.",
     "scope": "uber.cities.list",
     "resource_target": "current account",
     "read_only": true,
@@ -3150,7 +3205,12 @@
                   "new-york",
                   "los-angeles",
                   "san-francisco",
-                  "seattle"
+                  "seattle",
+                  "boston",
+                  "washington-dc",
+                  "miami",
+                  "dallas",
+                  "atlanta"
                 ]
               },
               "name": {
@@ -3221,7 +3281,12 @@
             "new-york",
             "los-angeles",
             "san-francisco",
-            "seattle"
+            "seattle",
+            "boston",
+            "washington-dc",
+            "miami",
+            "dallas",
+            "atlanta"
           ]
         }
       },

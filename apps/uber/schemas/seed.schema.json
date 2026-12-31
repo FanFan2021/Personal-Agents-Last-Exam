@@ -299,7 +299,12 @@
                   "uber-new-york-history-v1",
                   "uber-los-angeles-history-v1",
                   "uber-san-francisco-history-v1",
-                  "uber-seattle-history-v1"
+                  "uber-seattle-history-v1",
+                  "uber-boston-history-v1",
+                  "uber-washington-dc-history-v1",
+                  "uber-miami-history-v1",
+                  "uber-dallas-history-v1",
+                  "uber-atlanta-history-v1"
                 ]
               },
               "source_id": {
@@ -521,7 +526,12 @@
                   "uber-new-york-history-v1",
                   "uber-los-angeles-history-v1",
                   "uber-san-francisco-history-v1",
-                  "uber-seattle-history-v1"
+                  "uber-seattle-history-v1",
+                  "uber-boston-history-v1",
+                  "uber-washington-dc-history-v1",
+                  "uber-miami-history-v1",
+                  "uber-dallas-history-v1",
+                  "uber-atlanta-history-v1"
                 ]
               },
               "source_id": {
@@ -717,7 +727,12 @@
                   "uber-new-york-history-v1",
                   "uber-los-angeles-history-v1",
                   "uber-san-francisco-history-v1",
-                  "uber-seattle-history-v1"
+                  "uber-seattle-history-v1",
+                  "uber-boston-history-v1",
+                  "uber-washington-dc-history-v1",
+                  "uber-miami-history-v1",
+                  "uber-dallas-history-v1",
+                  "uber-atlanta-history-v1"
                 ]
               },
               "source_id": {
@@ -809,7 +824,12 @@
         "new-york",
         "los-angeles",
         "san-francisco",
-        "seattle"
+        "seattle",
+        "boston",
+        "washington-dc",
+        "miami",
+        "dallas",
+        "atlanta"
       ]
     }
   },

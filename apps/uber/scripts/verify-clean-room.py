@@ -6,6 +6,7 @@ It shares the host OS, Node/Python and system libraries; it is not a container.
 Review evidence is excluded from the tested payload to avoid circular hashes.
 """
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
 import os
@@ -15,6 +16,7 @@ import shutil
 import subprocess
 import tempfile
 import time
+from threading import Lock
 from datetime import datetime, timezone
 
 APP = Path(__file__).resolve().parents[1]
@@ -61,7 +63,9 @@ def main():
               'host': {'platform': platform.platform(), 'node': capture(['node', '--version']),
                        'npm': capture(['npm', '--version']), 'python': platform.python_version()},
               'stages': [], 'not_run': ['Rebuilding the OSM/OSRM source graph', 'Authenticated original Uber page comparison (public references are indexed separately)',
-                                         'Historical Uber reference anchor and human dataset realism/provenance acceptance', 'Human acceptance and maintainer-selected independent base']}
+                                         'Human dataset realism/provenance acceptance', 'Human acceptance and maintainer-selected independent base']}
+
+    report_lock = Lock()
 
     def stage(name, command, cwd=candidate, timeout=180):
         log = output / 'logs' / (name + '.log')
@@ -77,7 +81,8 @@ def main():
                 item.update(exit_code=None, status='failed', error='timeout')
         item['elapsed_s'] = round(time.monotonic() - started, 3)
         print(item['status'].upper() + ' ' + name, flush=True)
-        write(output / 'clean-room-report.json', report)
+        with report_lock:
+            write(output / 'clean-room-report.json', report)
         if item['status'] != 'passed':
             raise RuntimeError(name + ' failed; see ' + str(log))
 
@@ -96,7 +101,7 @@ def main():
             target.parent.mkdir(parents=True, exist_ok=True); shutil.copy2(source, target)
         hashes = {name: sha(candidate / name) for name in files}
         payload_hash = hashlib.sha256(json.dumps(hashes, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
-        dirty = capture(['git', 'status', '--porcelain', '--', 'apps/uber'])
+        dirty = capture(['git', 'status', '--porcelain', '--', 'apps/uber', ':!apps/uber/evidence'])
         manifest = {'app_version': json.loads((candidate / 'apps/uber/app.json').read_text())['version'],
                     'app_commit': None if dirty else capture(['git', 'rev-parse', 'HEAD']),
                     'app_commit_status': 'uncommitted candidate; content hashes identify this run' if dirty else 'committed',
@@ -121,7 +126,10 @@ def main():
         routing_report = candidate / 'apps/uber/data/chicago-pilot/revisions/2026-12-14/routes.validation.json'
         shutil.copy2(routing_report, output / 'route-validation.json')
         shutil.copy2(REPO / routing_report.relative_to(candidate), routing_report)
-        for city in ['new-york', 'los-angeles', 'san-francisco', 'seattle']:
+        for entry in json.loads((candidate/'apps/uber/data/cities/registry.json').read_text())['cities']:
+            city = entry['id']
+            if city == 'chicago':
+                continue
             stage('routes-' + city, ['python3', 'apps/uber/scripts/validate-city-routes.py', '--city', city])
             city_report = candidate / ('apps/uber/data/cities/' + city + '/routes.validation.json')
             shutil.copy2(city_report, output / ('routes-' + city + '.json'))
@@ -142,11 +150,13 @@ def main():
         stage('browser-pilot', ['node', 'apps/uber/tests/browser.cjs', '--pilot'])
         stage('launcher', ['node', 'apps/uber/tests/launcher.cjs'])
         stage('history-integration', ['node', 'apps/uber/tests/history-integration.cjs'])
-        stage('cities-integration', ['node', 'apps/uber/tests/cities-integration.cjs'])
-        stage('booking-integration', ['node', 'apps/uber/tests/booking-integration.cjs'], timeout=600)
-        stage('requirements-integration', ['node', 'apps/uber/tests/requirements-integration.cjs'], timeout=600)
-        stage('web-pages', ['node', 'apps/uber/tests/web-pages.cjs'])
-        stage('city-scenarios', ['node', 'apps/uber/tests/city-scenarios.cjs'], timeout=600)
+        # Each browser suite has a private state directory, output folder and ephemeral ports.
+        with ThreadPoolExecutor(max_workers=3) as pool:
+            jobs = [pool.submit(stage, name, ['node', f'apps/uber/tests/{name}.cjs'], timeout=600)
+                    for name in ('cities-integration', 'booking-integration', 'requirements-integration', 'web-pages')]
+            for job in jobs:
+                job.result()
+        stage('city-scenarios', ['node', 'apps/uber/tests/city-scenarios.cjs'], timeout=1200)
         assert hashes == {name: sha(candidate / name) for name in files}, 'Candidate payload mutated during verification'
         assert hashes == {name: sha(REPO / name) for name in files}, 'Working payload changed during verification'
         report['payload_unchanged'] = True
@@ -157,7 +167,8 @@ def main():
         artifacts = candidate / '.artifacts/uber'
         if artifacts.exists(): shutil.copytree(artifacts, output / 'artifacts')
         report['finished_at'] = datetime.now(timezone.utc).isoformat()
-        write(output / 'clean-room-report.json', report)
+        with report_lock:
+            write(output / 'clean-room-report.json', report)
         print(json.dumps({'passed': report['passed'], 'report': str(output / 'clean-room-report.json'), 'work_directory': str(work)}), flush=True)
     return 0 if report['passed'] else 1
 

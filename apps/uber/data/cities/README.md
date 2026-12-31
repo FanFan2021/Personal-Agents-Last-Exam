@@ -1,16 +1,21 @@
-# Five-city pilot datasets
+# Ten bounded city pilots
 
-Each run contains one bounded service area, its frozen map and directed route table, and optional synthetic rider history. Registry status `ready` means ready for offline simulation, not a verified real pickup zone. The four new cities use OSM replication timestamp **2026-12-12T00:00:00Z**, read from the BBBike PBF headers. Chicago retains its existing snapshot and access revision.
+The public data consists of dated OpenStreetMap places and road networks. Each city has a separate runtime seed and synthetic rider history. Only provisional endpoints are available. The ten pilots cover 614 endpoints and 37,244 directed routes.
 
-| City / launcher ID | Service area | Active places | Directed routes | Quarantined | Linked OSM entrances among active places |
-| --- | --- | ---: | ---: | ---: | ---: |
-| Chicago (`chicago`) | Central Chicago | 68 | 4,556 | 7 | See Chicago review |
-| New York (`new-york`) | Midtown Manhattan | 55 | 2,970 | 5 | 13 |
-| Los Angeles (`los-angeles`) | Downtown Los Angeles | 57 | 3,192 | 3 | 4 |
-| San Francisco (`san-francisco`) | Downtown and central San Francisco | 59 | 3,422 | 1 | 9 |
-| Seattle (`seattle`) | Downtown and South Lake Union | 57 | 3,192 | 3 | 20 |
+| City and launcher ID | Service area | Places | Directed routes | OSM snapshot |
+| --- | --- | ---: | ---: | --- |
+| Chicago (`chicago`) | Central Chicago | 68 | 4,556 | 2026-12-07T22:11:37Z |
+| New York (`new-york`) | Midtown Manhattan | 55 | 2,970 | 2026-12-12T00:00:00Z |
+| Los Angeles (`los-angeles`) | Downtown Los Angeles | 57 | 3,192 | 2026-12-12T00:00:00Z |
+| San Francisco (`san-francisco`) | Downtown and central San Francisco | 59 | 3,422 | 2026-12-12T00:00:00Z |
+| Seattle (`seattle`) | Downtown and South Lake Union | 57 | 3,192 | 2026-12-12T00:00:00Z |
+| Boston (`boston`) | Back Bay, downtown and North End | 65 | 4,160 | 2026-12-30T21:21:26Z |
+| Washington, DC (`washington-dc`) | Downtown, National Mall and Dupont Circle | 64 | 4,032 | 2026-12-26T00:00:00Z |
+| Miami (`miami`) | Downtown, Brickell and Wynwood | 63 | 3,906 | 2026-12-26T00:00:00Z |
+| Dallas (`dallas`) | Downtown, Uptown and Deep Ellum | 62 | 3,782 | 2026-12-26T00:00:00Z |
+| Atlanta (`atlanta`) | Downtown and Midtown | 64 | 4,032 | 2026-12-30T21:21:26Z |
 
-Each new city started with 60 candidates selected by category quotas and spatial spread: hotels, dining, retail, culture, healthcare, transit and civic destinations. OSM node/way names identify candidates; relation POIs are omitted from this first offline extractor. The sample does not cover the entire city. Airports, arbitrary addresses and intercity rides are excluded.
+The original four PBF pilots targeted 60 candidates each. Five additional pilots targeted 66 candidates each selected by category quotas and spatial spread: hotels, dining, retail, culture, healthcare, transit and civic destinations. OSM node/way names identify candidates; relation POIs are omitted from this first offline extractor. The sample does not cover the entire city. Airports, arbitrary addresses and intercity rides are excluded.
 
 ## Confidence and exclusions
 
@@ -23,7 +28,7 @@ Every new-city venue identity, tenant entrance, pedestrian connection and legal 
 Each new city directory contains:
 
 - `area.json`: service/routing bounds, category targets and exclusions.
-- `collection.json`: BBBike URL, PBF hash, replication timestamp, extraction method and derived raw-file hashes.
+- `collection.json`: BBBike or Geofabrik URL, PBF hash, replication timestamp, extraction method and derived raw-file hashes.
 - `locations.candidates.json` and CSV: sampled source identities, coordinates and review status.
 - `locations.access.json`, `access-evidence.json`, `locations.excluded.json`: provisional endpoints, retained source objects/road segments, and quarantine reasons.
 - `routes.provisional.jsonl`, `routes.manifest.json`, `routes.validation.json`: geometries, distance/static duration, pinned OSRM image, hashes and offline checks.
@@ -61,4 +66,4 @@ node apps/uber/scripts/generate-history.cjs --city new-york
 
 Run publication sequentially: builders update a shared registry. `--reuse-graph` is only for a graph built from the same retained source using the pinned image. The extractor retains complete road-node references and related turn restrictions. Offline validation checks hashes, entrance associations, road eligibility, pair completeness, endpoint geometry, length agreement, implausible speed, zero-length routes and extract-boundary proximity. It does not independently verify every traffic rule or historical road availability.
 
-Sources: [BBBike city downloads](https://download.bbbike.org/osm/bbbike/), [OpenStreetMap attribution and ODbL](https://www.openstreetmap.org/copyright). Geographic derivatives remain © OpenStreetMap contributors, ODbL-1.0. Code is MIT; synthetic history explicitly identifies its source kind and geographic attribution.
+Sources include [Geofabrik](https://download.geofabrik.de/north-america/us.html), [BBBike city downloads](https://download.bbbike.org/osm/bbbike/), [OpenStreetMap attribution and ODbL](https://www.openstreetmap.org/copyright). Geographic derivatives remain © OpenStreetMap contributors, ODbL-1.0. Code is MIT; synthetic history explicitly identifies its source kind and geographic attribution.

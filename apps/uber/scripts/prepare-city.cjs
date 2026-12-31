@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const city = process.argv[2];
-if (!['new-york','los-angeles','san-francisco','seattle'].includes(city)) throw Error('Unknown city.');
+if (!require('../data/cities/registry.json').cities.some(c => c.id === city && city !== 'chicago')) throw Error('Unknown city.');
 const directory = path.resolve(__dirname, '../data/cities', city);
 const area = JSON.parse(fs.readFileSync(path.join(directory, 'area.json'), 'utf8'));
 const [input, endpoint, output] = process.argv.slice(3);

@@ -221,7 +221,7 @@ function renderQuote(panel, quote) {
       if (selected) return;
       action(async () => navigateResult(await api.write('uber.quotes.create', {origin_id: quote.origin_id, destination_id: quote.destination_id, ride_type: product.id, ...quoteBookingArgs(quote)}, view.version))).then(() => panel.querySelector('[role=radio][aria-checked=true]')?.focus());
     }, {role: 'radio', 'aria-checked': String(selected), 'aria-label': product.name + ', ' + product.seats + ' seats', disabled: !api.can('uber.quotes.create'), 'data-ineligible': String(!!ineligible), 'data-product': product.id, tabindex: selected ? 0 : -1});
-    row.append(el('img', {src: '/car.svg', class: 'car', alt: ''}), el('div', {class: 'option-info'}, el('strong', {}, product.name), el('span', {class: 'seats'}, product.seats + ' seats'), el('p', {}, ineligible || (quote.scheduled_pickup_at ? 'Reserved pickup' : Math.ceil(quote.pickup_eta_s / 60) + ' min away') + ' · ' + product.description)), el('span', {class: 'price', ...(selected ? {'data-testid': 'quote-price'} : {})}, money(productAmount(baseFare, product.id))));
+    row.append(el('img', {src: '/vehicles/' + product.id + '.jpg', class: 'car', alt: ''}), el('div', {class: 'option-info'}, el('strong', {}, product.name), el('span', {class: 'seats'}, product.seats + ' seats'), el('p', {}, ineligible || (quote.scheduled_pickup_at ? 'Reserved pickup' : Math.ceil(quote.pickup_eta_s / 60) + ' min away') + ' · ' + product.description)), el('span', {class: 'price', ...(selected ? {'data-testid': 'quote-price'} : {})}, money(productAmount(baseFare, product.id))));
     row.onkeydown = event => {
       if (!['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight'].includes(event.key)) return;
       event.preventDefault();

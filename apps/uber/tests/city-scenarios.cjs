@@ -191,7 +191,8 @@ async function runCase(browser, stateDir, city, scenario, entry) {
         (await page.getByRole('region', {name: 'Receipt', exact: true}).innerText()).includes(receipt.id) &&
         await page.locator('[data-testid=fare-total]').innerText() === money(expectedCents));
       if (scenario === 'completed') check('Lost booking response retries without a duplicate trip or charge', lostResponse && final.trips.length === 1);
-      check('Correct city road graphics and route geometry loaded locally', mapResponses.includes(city.map_path + '/roads.json') &&
+      await page.waitForFunction(id => document.querySelector('#map').dataset.basemap === id, city.id);
+      check('Correct city road graphics and route geometry loaded locally', mapResponses.includes(city.map_path + '/topo.jpg') &&
         mapResponses.includes(city.map_path + '/' + origin.id + '.json'));
       await shot('receipt');
       await page.reload(); await page.getByRole('region', {name: 'Receipt', exact: true}).waitFor();
@@ -239,7 +240,7 @@ async function main() {
   const browser = await chromium.launch({headless: true});
   const report = {schema: 'uber.city-scenarios.v1', started_at: new Date().toISOString(),
     app_version: require('../app.json').version, runtime_version: require('../../../runtime/package.json').version,
-    browser: browser.version(), passed: false, expected_cases: 20, repetitions_per_case: 2,
+    browser: browser.version(), passed: false, expected_cases: cities().length * scenarioIds.length, repetitions_per_case: 2,
     execution: 'Actual city launcher with automatic Infra driver; browser rider actions; independent Agent MCP reads; empty-history pilot baseline.',
     cases: cities().flatMap(city => scenarioIds.map(scenario => ({city_id: city.id, scenario, passed: false, replays: []})))};
   let cursor = 0;
@@ -253,14 +254,15 @@ async function main() {
     }
   }
   try {
-    await Promise.all([worker(), worker()]);
+    const workers = Math.min(5, Math.max(2, Math.floor((os.availableParallelism?.() || os.cpus().length) / 4)));
+    await Promise.all(Array.from({length: workers}, worker));
     report.passed_cases = report.cases.filter(c => c.passed).length;
     report.passed_replays = report.cases.reduce((sum, c) => sum + c.replays.filter(r => r.passed).length, 0);
-    report.passed = report.cases.length === 20 && report.passed_cases === 20 && report.passed_replays === 40;
+    report.passed = report.expected_cases === 40 && report.passed_cases === report.expected_cases && report.passed_replays === 2 * report.expected_cases;
   } finally {
     await browser.close(); fs.rmSync(stateDir, {recursive: true, force: true});
     report.finished_at = new Date().toISOString(); write('report.json', report);
   }
-  assert.ok(report.passed, 'All 20 city/scenario pairs and 40 executions must pass; see ' + path.join(out, 'report.json'));
+  assert.ok(report.passed, 'All 40 city/scenario pairs and 80 executions must pass; see ' + path.join(out, 'report.json'));
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });

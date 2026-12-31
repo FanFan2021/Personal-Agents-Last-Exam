@@ -10,8 +10,8 @@ const {compile}=require('./schema-validator.cjs');
 const tools=require('../tools.json');
 const viewSchema=compile(tools.find(t=>t.name==='uber.view.get').outputSchema,path.resolve(__dirname,'../schemas'));
 const ctx = {role:'infra', binding:require('../fixtures/binding.json'), virtual_now:'2027-01-01T08:00:00Z'};
-test('all five cities have complete, distinct directed routes and valid history packages', () => {
-  assert.equal(cities().length,5);
+test('all ten cities have complete, distinct directed routes and valid history packages', () => {
+  assert.equal(cities().length,10);
   for (const city of cities()) {
     assert.equal(city.status,'ready');
     const seed = citySeed(city.id), count = seed.locations.length;
@@ -42,6 +42,11 @@ test('all five cities have complete, distinct directed routes and valid history 
     }
     const map = JSON.parse(fs.readFileSync(path.join(__dirname,'../gui',city.map_path,'roads.json')));
     assert.ok(map.roads.length>100);
+    const dir = path.join(__dirname, '../gui', city.map_path);
+    const meta = JSON.parse(fs.readFileSync(path.join(dir, 'topo.json')));
+    assert.equal(require('node:crypto').createHash('sha256').update(fs.readFileSync(path.join(dir, 'topo.jpg'))).digest('hex'), meta.sha256);
+    const [w,s,e,n] = meta.bbox;
+    assert.ok(seed.locations.every(p => p.longitude >= w && p.longitude <= e && p.latitude >= s && p.latitude <= n));
   }
 });
 test('foreign-city places and historical provenance are rejected', () => {
@@ -55,7 +60,7 @@ test('foreign-city places and historical provenance are rejected', () => {
   assert.throws(()=>getCity('unsupported'));
 });
 test('local dates, month boundaries and evaluation cutoffs follow each city timezone', () => {
-  for (const [city,winter,summer] of [['new-york',13,12],['chicago',14,13],['los-angeles',16,15],['san-francisco',16,15],['seattle',16,15]]) {
+  for (const [city,winter,summer] of [['new-york',13,12],['chicago',14,13],['los-angeles',16,15],['san-francisco',16,15],['seattle',16,15],['boston',13,12],['washington-dc',13,12],['miami',13,12],['dallas',14,13],['atlanta',13,12]]) {
     const timezone=getCity(city).timezone;
     assert.equal(localInstant(2025,1,15,8,0,timezone),`2025-01-15T${winter}:00:00.000Z`);
     assert.equal(localInstant(2025,7,15,8,0,timezone),`2025-07-15T${summer}:00:00.000Z`);
@@ -65,6 +70,6 @@ test('local dates, month boundaries and evaluation cutoffs follow each city time
     const data=historyPackage(undefined,city).data;
     data.trips=[{...data.trips[0],created_at:'2026-01-01T06:30:00Z'}];
     const result=handleTool(ctx,data,'uber.rides.list',{month:'2026-01'}).result;
-    assert.equal(result.total,['new-york','chicago'].includes(city)?1:0);
+    assert.equal(result.total,timezone !== 'America/Los_Angeles'?1:0);
   }
 });

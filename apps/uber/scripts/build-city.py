@@ -12,7 +12,7 @@ class CityRouter(routing.Router):
    result=json.loads(error.read())
    if result.get('code') in {'NoRoute','NoSegment'}:return result
    raise ValueError(f'OSRM {service} {coords}: {result}') from error
-p=argparse.ArgumentParser(description=__doc__);p.add_argument('city',choices=['new-york','los-angeles','san-francisco','seattle']);p.add_argument('--reuse-graph',action='store_true');a=p.parse_args()
+p=argparse.ArgumentParser(description=__doc__);p.add_argument('city',choices=[c['id'] for c in json.loads((APP/'data/cities/registry.json').read_text())['cities'] if c['id'] != 'chicago']);p.add_argument('--reuse-graph',action='store_true');a=p.parse_args()
 DATA=APP/'data/cities'/a.city;RAW=REPO/'.artifacts/uber/cities'/a.city;area=json.loads((DATA/'area.json').read_text());routing.DATA=DATA
 if not (RAW/'network.osm').exists():raise ValueError('Collect city sources first')
 image=routing.IMAGE;container='pale-uber-build-'+a.city+'-'+str(os.getpid())

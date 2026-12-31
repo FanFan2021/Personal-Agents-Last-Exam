@@ -34,7 +34,7 @@ const initial = require('../fixtures/clock.json').initial_time;
       report.captures.push({file: filename, label, viewport: page.viewportSize(), path: new URL(page.url()).pathname + new URL(page.url()).search, version: observed.version, virtual_now: observed.snapshot.virtual_now});
     }
     await page.goto(host.accessUrl); await page.getByRole('heading', {name: 'Get a ride', exact: true}).waitFor();
-    await page.waitForFunction(() => performance.getEntriesByType('resource').some(r => r.name.endsWith('/roads.json')));
+    await page.waitForFunction(() => document.querySelector('#map').dataset.basemap === 'chicago');
     await shot('home');
     const locations = (await agent.call('uber.locations.list')).items;
     const pickup = locations[2], destination = locations[3];
@@ -55,6 +55,11 @@ const initial = require('../fixtures/clock.json').initial_time;
     check('Map fit resets zoom', await page.locator('#map').getAttribute('data-zoom') === '1');
     await page.getByRole('button', {name: 'Search', exact: true}).click();
     await page.getByRole('heading', {name: 'Choose a ride', exact: true}).waitFor();
+    await page.waitForFunction(() => document.querySelectorAll('img.car').length === 4 &&
+      [...document.querySelectorAll('img.car')].every(image => image.naturalWidth > 0));
+    check('Four distinct vehicle photos load locally', await page.locator('img.car').evaluateAll(images =>
+      new Set(images.map(image => image.getAttribute('src'))).size === 4 &&
+      images.every(image => image.getAttribute('src').startsWith('/vehicles/'))));
     let data = await agent.call('uber.view.get'); const base = data.quotes.at(-1);
     check('Keyboard place selection reaches MCP with the selected endpoints', base.origin_id === pickup.id && base.destination_id === destination.id);
     const quotesBeforeEdit = data.quotes.length;

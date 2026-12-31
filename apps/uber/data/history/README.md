@@ -2,7 +2,7 @@
 
 This versioned dataset contains **336 trips, 336 quotes, and 312 receipts** for the bound synthetic account `uber-rider` / `person-rider`. All 24 Chicago calendar months from January 2025 through December 2026 contain activity. There are 264 completed rides, 24 free cancellations, 24 paid cancellations, and 24 unavailable attempts, each followed by a successful retry.
 
-Every generated business object carries `provenance.kind: synthetic`, its dataset/source ID, and generator version. These are authored simulation events, including events dated after the dataset was authored. No generated record is an observed Uber trip. The road geometry comes from the existing frozen OSM/OSRM pilot; historical venue availability, traffic, and Uber fares are not reconstructed. The required public historical Uber reference anchor and human realism/provenance review remain pending.
+Every generated business object carries `provenance.kind: synthetic`, its dataset/source ID, and generator version. These are authored simulation events, including events dated after the dataset was authored. No generated record is an observed Uber trip. The road geometry comes from the existing frozen OSM/OSRM pilot; historical venue availability, traffic, and Uber fares are not reconstructed. The [public data index](reference-anchors.json) records dated places and road inputs. Private histories are synthetic for privacy and repeatability.
 
 ## Other city histories
 
@@ -15,7 +15,7 @@ node apps/uber/scripts/serve.cjs --city new-york --history builtin --run ny-hist
 node apps/uber/scripts/history.cjs reset --run ny-history-v1
 ```
 
-The default full-history clock is January 1, 2027 at 00:00 local time: 05:00 UTC in New York, 06:00 UTC in Chicago, and 08:00 UTC in Los Angeles, San Francisco and Seattle. GUI dates and MCP month filters use the same city's timezone, including daylight saving time. Pricing rules remain shared synthetic rules, not observed local Uber prices. Each run represents the same synthetic rider template in an independent city; this is not one combined nationwide account.
+The default full-history clock is January 1, 2027 at 00:00 local time: 05:00 UTC in Eastern cities, 06:00 UTC in Chicago and Dallas, and 08:00 UTC in Pacific cities. GUI dates and MCP month filters use the same city's timezone, including daylight saving time. Pricing rules remain shared synthetic rules, not observed local Uber prices. Each run represents the same synthetic rider template in an independent city; this is not one combined nationwide account.
 
 ## Open the populated account
 

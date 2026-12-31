@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Extract a city pilot from a BBBike OSM PBF using pyosmium 4.2.0.
+"""Extract a city pilot from a Geofabrik or BBBike OSM PBF using pyosmium 4.2.0.
 
 Run with the isolated osm-tools Python. Raw downloads stay outside the app.
 Road ways retain complete node references and related turn restrictions.
@@ -10,7 +10,8 @@ import osmium
 
 APP = Path(__file__).resolve().parents[1]
 REPO = APP.parents[1]
-NAMES = {'new-york': 'NewYork', 'los-angeles': 'LosAngeles', 'san-francisco': 'SanFrancisco', 'seattle': 'Seattle'}
+NAMES = {'new-york': 'NewYork', 'los-angeles': 'LosAngeles', 'san-francisco': 'SanFrancisco', 'seattle': 'Seattle',
+         'washington-dc': 'WashingtonDC', 'miami': 'Miami', 'dallas': 'Dallas', 'atlanta': 'georgia', 'boston': 'massachusetts'}
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('city', choices=NAMES)
 args = parser.parse_args()
@@ -19,6 +20,9 @@ RAW = REPO / '.artifacts/uber/cities' / args.city
 source = RAW / 'source.osm.pbf'
 area = json.loads((DATA / 'area.json').read_text())
 url = 'https://download.bbbike.org/osm/bbbike/{0}/{0}.osm.pbf'.format(NAMES[args.city])
+if args.city in ('atlanta', 'boston'):
+    state = NAMES[args.city]
+    url = f'https://download.geofabrik.de/north-america/us/{state}/{state}-261230.osm.pbf'
 with osmium.io.Reader(str(source)) as reader:
     snapshot = reader.header().get('osmosis_replication_timestamp')
 if not snapshot:
@@ -37,6 +41,10 @@ local_nodes = set()
 network = RAW / 'network.osm'
 with osmium.BackReferenceWriter(str(network), str(source), overwrite=True, remove_tags=False) as writer:
     for obj in osmium.FileProcessor(str(source)).with_locations():
+        if obj.is_node() and not inside(obj.lon, obj.lat, area['selection_bbox'], .003):
+            continue
+        if obj.is_way() and not any(n.location.valid() and inside(n.lon, n.lat, area['network_bbox']) for n in obj.nodes):
+            continue
         tags = dict(obj.tags)
         if obj.is_node():
             if inside(obj.lon, obj.lat, area['selection_bbox'], .003):
@@ -71,7 +79,7 @@ if not alias.exists():
     alias.symlink_to('network.osm')
 # These are adapter audit inputs, explicitly recording that no Overpass query ran.
 for name in ['places', 'entrances', 'station-access', 'driving-network']:
-    (DATA / (name + '.overpassql')).write_text('// Not executed: derived offline from BBBike PBF. See collection.json and collect-city-pbf.py.\n')
+    (DATA / (name + '.overpassql')).write_text('// Not executed: derived offline from a local PBF. See collection.json and collect-city-pbf.py.\n')
 report = {'city': args.city, 'endpoint': url, 'method': 'offline_pbf_extract', 'requested_snapshot': snapshot,
           'source_sha256': digest(source), 'source_bytes': source.stat().st_size,
           'extractor_sha256': digest(Path(__file__)), 'area_sha256': digest(DATA / 'area.json'),

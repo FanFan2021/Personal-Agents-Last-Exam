@@ -8,5 +8,5 @@
   "default_as_of": "2027-01-01T06:00:00.000Z",
   "monthly_days_min": 10,
   "monthly_days_max": 17,
-  "reference_status": "November 10, 2026 public Uber product-context anchor is documented in reference-anchors.json; trips and fares remain synthetic and uncalibrated. Human source-adequacy and realism review remain pending."
+  "reference_status": "Dated public OSM places and roads are indexed in reference-anchors.json. Private trip histories and fares are synthetic for privacy and repeatability."
 }

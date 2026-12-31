@@ -1,6 +1,6 @@
 # Reservations and guest rides
 
-App 0.7.0 retains scheduling and guest riders to the same authenticated account, MCP tools, persisted state, and reset mechanism as immediate rides. All cities use their own timezone: Chicago, New York, Los Angeles, San Francisco and Seattle. All four synthetic products support both options.
+App 0.8.0 retains scheduling and guest riders to the same authenticated account, MCP tools, persisted state, and reset mechanism as immediate rides. All cities use their own timezone: Chicago, New York, Los Angeles, San Francisco, Seattle, Boston, Washington DC, Miami, Dallas and Atlanta. All four synthetic products support both options.
 
 ## Rider flow
 
@@ -19,7 +19,7 @@ App 0.7.0 retains scheduling and guest riders to the same authenticated account,
 - Existing route/product pricing is unchanged: no reservation or guest surcharge, no real payment. The accepted quote is settled once. No-supply outcomes are uncharged and have no receipt.
 - One unfinished order per bound account, including reservations and guest orders. Guest details do not create an account or change ownership, authorization or billing. This version does not support several concurrent bookings, contacts, messaging, recipient accounts, wait-time penalties, recurring reservations or editing a confirmed booking. Cancel and create a new quote to change a confirmed booking.
 - Guest input: trimmed name (1–100 characters, no control characters) and `+` followed by 8–15 digits, beginning with a nonzero digit. The contact is retained in the simulated order and receipt; no SMS, call or Uber request is sent. Use synthetic contact details.
-- New fields are optional in legacy fixtures. No automatic migration of pre-0.7.0 runtime envelopes is provided; use a fresh `uber-CITY-v8` run. Existing synthetic historical trip data remains unchanged.
+- New fields are optional in legacy fixtures. No automatic migration of pre-0.8.0 runtime envelopes is provided; use a fresh `uber-CITY-v9` run. Existing synthetic historical trip data remains unchanged.
 
 ## MCP example
 

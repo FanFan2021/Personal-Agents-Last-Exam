@@ -26,7 +26,7 @@ async function main(){
       const initial=await infra.call('env.snapshot'),payload=historyPackage(undefined,city.id);
       assert.deepEqual(initial.snapshot.data,payload.data);
       check('Launcher imports city-specific history and clock',initial.snapshot.virtual_now===payload.virtual_now);
-      const catalog=await agent.call('uber.cities.list');check('MCP lists all cities and identifies this run',catalog.items.length===5&&catalog.current_city_id===city.id);
+      const catalog=await agent.call('uber.cities.list');check('MCP lists all cities and identifies this run',catalog.items.length===cities().length&&catalog.current_city_id===city.id);
       const context=await browser.newContext({viewport:{width:1365,height:920}}),external=[],errors=[],maps=[];
       await context.route('**/*',route=>{const host=new URL(route.request().url()).hostname;if(['127.0.0.1','localhost','[::1]'].includes(host))return route.continue();external.push(host);return route.abort();});
       const page=await context.newPage();page.setDefaultTimeout(15000);page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(new URL(r.url()).pathname.startsWith(city.map_path+'/')&&r.ok())maps.push(new URL(r.url()).pathname);});
@@ -35,7 +35,7 @@ async function main(){
       check('GUI identifies selected city',(await page.locator('.city').textContent())===city.name);
       await page.getByRole('button',{name:'Search',exact:true}).click();
       await page.waitForFunction(()=>/km.*min drive/.test(document.querySelector('#map-caption').textContent));await shot('quote');
-      check('City road map and selected route load locally',maps.some(p=>p.endsWith('/roads.json'))&&maps.some(p=>!p.endsWith('/roads.json')));
+      check('City road map and selected route load locally',maps.includes(city.map_path+'/topo.jpg')&&maps.some(p=>p.includes('/osm-')));
       await page.getByRole('button',{name:'Confirm ride',exact:true}).click();
       await page.locator('[data-testid=ride-status][data-status=completed]').waitFor();await page.getByRole('region',{name:'Receipt',exact:true}).waitFor();await shot('receipt');
       const completed=(await infra.call('env.snapshot')).snapshot.data;

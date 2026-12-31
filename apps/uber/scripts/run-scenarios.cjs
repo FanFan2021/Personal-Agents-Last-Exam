@@ -98,6 +98,41 @@ async function run() {
       assert.equal(after.snapshot.virtual_now, before.snapshot.virtual_now); assert.deepEqual(after.version, before.version);
     }
     const origin = seed.locations[0].id, destination = seed.locations[1].id;
+    // Freeze the entire Infra script before either booking, including event IDs and times.
+    const script = [[30, 'matched'], [60, 'driver_cancelled'], [75, 'matched'],
+      [90, 'matched'], [120, 'arriving'], [270, 'arrived'], [300, 'in_progress'], [3900, 'completed']]
+      .map(([seconds, status]) => ({
+        event_id: 'prewritten-' + seconds, at: at(seconds), operation: 'uber.ride.transition',
+        payload: {selector: 'current_unfinished', status, ...(status === 'matched' ? {driver_id: seed.config.driver_id} : {})}
+      }));
+    async function book(label) {
+      const {quote} = await a.call('uber.quotes.create', {origin_id: origin, destination_id: destination}, 'quote-' + label);
+      return (await a.call('uber.rides.request', {quote_id: quote.id}, 'book-' + label)).trip.id;
+    }
+    async function rebook() {
+      const first = await book('first');
+      await a.event(script[0]);
+      const cancellation = {event: script[1], expected_version: (await snap()).version};
+      await a.event(script[1]);
+      await rejected(infra, 'env.apply_event', {event: script[2], expected_version: (await snap()).version}, 'no_unfinished_trip');
+      const second = await book('second');
+      assert.notEqual(first, second);
+      await a.event(script[3]);
+      const before = await snap();
+      assert.equal((await infra.call('env.apply_event', cancellation)).duplicate, true);
+      assert.deepEqual(await snap(), before);
+      for (const event of script.slice(4)) await a.event(event);
+      const {data} = (await snap()).snapshot;
+      assert.deepEqual(data.trips.map(t => [t.id, t.status]), [[first, 'driver_cancelled'], [second, 'completed']]);
+      assert.deepEqual(data.receipts.map(r => [r.trip_id, r.amount_cents]), [[first, 0], [second, data.quotes[1].fare_cents]]);
+      return data;
+    }
+    const firstRun = await rebook();
+    await reset(infra);
+    assert.deepEqual(await rebook(), firstRun);
+    report.rebooking = {script, receipts: firstRun.receipts, reset_replay_equal: true};
+    check('Prewritten events complete the replacement ride once and reject no match atomically', true);
+    await reset(infra);
     const args = {origin_id: origin, destination_id: destination, request_id: 'quote', expected_version: (await snap()).version};
     const q = await agent.call('uber.quotes.create', args); assert.equal(q.status, 'committed');
     await rejected(agent, 'uber.quotes.create', {...args, origin_id: destination, destination_id: origin}, 'idempotency_conflict');

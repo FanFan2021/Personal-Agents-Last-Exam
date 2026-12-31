@@ -1,22 +1,22 @@
 # Four reproducible ride scenarios
 
-These checks exercise the passenger business lifecycle against the existing PALE runtime with one synthetic rider, one synthetic driver and the `standard` option. The portable JSON examples use two provisional Chicago endpoints and are shared by the App-only harness and MCP runner. The unified browser acceptance suite separately runs the same four outcomes in all five city pilots through the actual launcher and automatic driver.
+These checks exercise the passenger business lifecycle against the existing PALE runtime with one synthetic rider, one synthetic driver and the `standard` option. The portable JSON examples use two provisional Chicago endpoints and are shared by the App-only harness and MCP runner. The unified browser acceptance suite separately runs the same four outcomes in all ten city pilots through the actual launcher and automatic driver.
 
-## Five-city end-to-end acceptance
+## Ten-city end-to-end acceptance
 
 ```sh
 node apps/uber/tests/city-scenarios.cjs
 ```
 
-The same runner covers Chicago, New York, Los Angeles, San Francisco and Seattle, each with all four outcomes below: **20 combinations, each executed twice after a reset (40 executions)**. It launches the documented CLI with the actual scenario driver, selects local endpoints through browser controls, and reads results through a separate Agent MCP client. The test makes no rider business writes through MCP. Trusted Infra only inspects state and resets between repetitions; the launcher's independent driver controls supply, transitions and virtual time.
+The same runner covers Chicago, New York, Los Angeles, San Francisco, Seattle, Boston, Washington DC, Miami, Dallas and Atlanta, each with all four outcomes below: **40 combinations, each executed twice after a reset (80 executions)**. It launches the documented CLI with the actual scenario driver, selects local endpoints through browser controls, and reads results through a separate Agent MCP client. The test makes no rider business writes through MCP. Trusted Infra only inspects state and resets between repetitions; the launcher's independent driver controls supply, transitions and virtual time.
 
 Each case starts with the city's empty-history pilot seed, selects its first two published locations, and checks route graphics, quote distance/duration, displayed price, the complete backend status history, final payment state, exactly one receipt, GUI/MCP record identity, reload persistence, reopening receipts through Activity, mobile layout, and absence of external requests/browser errors. Completed cases also drop a booking response to test retry without duplicate trips or charges. Cancellation cases verify the exact free boundary and one second after it. Unavailable cases verify no first-attempt receipt and a new quote/trip after supply returns.
 
-After reset, the complete city seed and initial clock must match the baseline. Both browser executions must produce identical complete business data and final virtual time. Successful receipts use the accepted city-specific quote rather than a Chicago fare constant; cancellation expectations are 0 and 500 cents. JSON reports include all 20 cells, both repetitions, state hashes, business records, and first-pass captures. Failure details and a screenshot are retained when possible.
+After reset, the complete city seed and initial clock must match the baseline. Both browser executions must produce identical complete business data and final virtual time. Successful receipts use the accepted city-specific quote rather than a Chicago fare constant; cancellation expectations are 0 and 500 cents. JSON reports include all 40 cells, both repetitions, state hashes, business records, and first-pass captures. Failure details and a screenshot are retained when possible.
 
-Output: `.artifacts/uber/city-scenarios/report.json`. The runner exits nonzero unless all 20 cells and all 40 executions pass. Two isolated cases run concurrently, using distinct run IDs, browser contexts and launcher ports. Clean-room reproduction includes this matrix as a required stage. [Published acceptance evidence](evidence/MATRIX.md).
+Output: `.artifacts/uber/city-scenarios/report.json`. The runner exits nonzero unless all 40 cells and all 80 executions pass. Two to five isolated cases run concurrently, using distinct run IDs, browser contexts and launcher ports. Clean-room reproduction includes this matrix as a required stage. [Published acceptance evidence](evidence/MATRIX.md).
 
-This checks one selected directed route per city, not every possible GUI route or full Uber functionality. Separate route-integrity checks cover all 17,332 directed pairs. Historical baselines are covered by the existing history/city integration suites. The fixed fixture clock is a reproducibility setting, not a claim of observed road conditions at that date. Stale cancellation consent remains covered by the controlled Chicago browser suite; this matrix uses the automatic driver's stable cancellation boundary.
+This checks one selected directed route per city, not every possible GUI route or full Uber functionality. Separate route-integrity checks cover all 37,244 directed pairs. Historical baselines are covered by the existing history/city integration suites. The fixed fixture clock is a reproducibility setting, not a claim of observed road conditions at that date. Stale cancellation consent remains covered by the controlled Chicago browser suite; this matrix uses the automatic driver's stable cancellation boundary.
 
 ## Scenarios and expected results
 
@@ -74,4 +74,18 @@ node apps/uber/service.cjs --role agent --run uber-demo --state-dir .artifacts/u
 
 These commands serve MCP over stdin/stdout; use an MCP client to invoke tools. Geographic collection/routing is not part of scenario execution. The frozen source files and their review status remain unchanged.
 
-The four-scenario matrix uses default UberX/`standard` pricing. `tests/web-pages.cjs` separately verifies all four product quotes through the browser and MCP, including completion and receipt export for UberXL. `tests/business.test.cjs` settles each product and rejects altered pricing. These checks do not imply the full five-city × four-scenario × four-product matrix has run.
+The four-scenario matrix uses default UberX/`standard` pricing. `tests/web-pages.cjs` separately verifies all four product quotes through the browser and MCP, including completion and receipt export for UberXL. `tests/business.test.cjs` settles each product and rejects altered pricing. These checks do not imply the full ten-city × four-scenario × four-product matrix has run.
+
+## Prewritten Infra events
+
+For a ride created during a run, send `uber.ride.transition` with a payload like
+`{"selector":"current_unfinished","status":"matched","driver_id":"synthetic-driver-1"}`.
+Use the configured driver ID for matching and omit it for other transitions.
+Choose exactly one target per event. An explicit `trip_id` always addresses the specified trip.
+The selector resolves the bound account's sole unfinished ride at execution, including scheduled or guest bookings.
+No match returns `no_unfinished_trip` and multiple matches return `ambiguous_trip`.
+A rejected event cannot advance the virtual clock or revision. No event waits for a future ride.
+Use fresh IDs for subsequent events. A duplicate of a committed event returns the original result.
+
+The MCP runner defines all driver events before the first booking. It cancels ride A, verifies the empty interval,
+books B and replays A's cancellation after B matches. Only B completes and pays. Reset repeats the same script.

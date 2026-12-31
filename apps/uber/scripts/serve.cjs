@@ -16,7 +16,7 @@ async function main() {
     options[key] = ['port', 'step-ms'].includes(key) ? Number(value) : value;
   }
   const city = getCity(options.city);
-  options.run ||= 'uber-' + city.id + '-v8';
+  options.run ||= 'uber-' + city.id + '-v9';
   if (city.status !== 'ready' || city.id !== 'chicago' && options.locations === 'smoke') throw Error('City dataset is not available for this location mode.');
   if (!['none','builtin'].includes(options.history) || options.history === 'builtin' && options.locations !== 'pilot' || !/^[-a-zA-Z0-9_]{1,80}$/.test(options.run) || !scenarios.includes(options.scenario) || !['pilot', 'smoke'].includes(options.locations) || !Number.isInteger(options.port) || options.port < 0 || options.port > 65535 || !Number.isInteger(options['step-ms']) || options['step-ms'] < 250) throw new Error('Invalid launcher options.');
   const registry = path.resolve(__dirname, '../registry.json'), stateDir = path.resolve(options['state-dir']);

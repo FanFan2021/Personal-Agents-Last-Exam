@@ -12,7 +12,7 @@ permissions:
 jobs:
   uber-rider:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -29,7 +29,7 @@ jobs:
           node apps/uber/tests/history.test.cjs
           node apps/uber/tests/cities.test.cjs
           node apps/uber/scripts/run-scenarios.cjs
-      - name: Five-city rider workflows and deterministic reset replay
+      - name: Ten-city rider workflows and deterministic reset replay
         run: |
           node apps/uber/tests/web-pages.cjs
           node apps/uber/tests/history-integration.cjs

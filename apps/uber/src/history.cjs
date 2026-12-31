@@ -123,7 +123,7 @@ function bundleFor(data, asOf) {
   if (city !== 'chicago') {
     const source = require('../data/cities/' + city + '/collection.json');
     dataset.transformations = ['Select provisional local OSM endpoints and compute directed routes with a pinned OSRM car profile; all curb legality and venue identity reviews are pending.'];
-    dataset.sources[0] = {...dataset.sources[0], description: 'OpenStreetMap places and road routes for ' + getCity(city).name + ', extracted from a frozen BBBike PBF.', uri: source.endpoint, collection: null};
+    dataset.sources[0] = {...dataset.sources[0], description: 'OpenStreetMap places and road routes for ' + getCity(city).name + ', OSM snapshot ' + source.requested_snapshot + '.', uri: source.endpoint, collection: null};
   }
   dataset.sources.unshift({source_id: 'history-generator', kind: 'synthetic', description: 'Authored travel patterns and settlements generated through Uber simulation business handlers.', uri: null, license: 'MIT', usage: 'permitted', collection: null,
     generation: {method: 'deterministic simulation', tool: 'apps/uber/scripts/generate-history.cjs', tool_version: config.generator_version, seed: String(config.random_seed), parameters: {...settings, city, as_of: asOf}}});

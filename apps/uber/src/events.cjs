@@ -1,11 +1,21 @@
 'use strict';
 const d = require('./domain.cjs');
+function resolveTrip(data, {trip_id, selector}) {
+  if (selector === undefined && trip_id !== undefined) return d.find(data.trips, trip_id);
+  if (selector !== 'current_unfinished' || trip_id !== undefined) {
+    d.fail('invalid_event', 'Specify either trip_id or selector current_unfinished.');
+  }
+  const matches = data.trips.filter(t => t.account_id === data.account_id && !d.terminal.has(t.status));
+  if (!matches.length) d.fail('no_unfinished_trip', 'This account has no unfinished ride.');
+  if (matches.length > 1) d.fail('ambiguous_trip', 'More than one unfinished ride for this account.');
+  return matches[0];
+}
 function applyEvent(ctx, data, event) {
   if (ctx.role !== 'infra' || Date.parse(ctx.virtual_now) !== Date.parse(event.at)) d.fail('invalid_event', 'Events require Infra and the event virtual time.');
   if (event.operation === 'uber.supply.set') { data.supply_available = event.payload.available; return data; }
   if (event.operation !== 'uber.ride.transition') d.fail('invalid_event', 'Unsupported event.');
-  const {trip_id, status, driver_id} = event.payload;
-  const trip = d.find(data.trips, trip_id), quote = d.find(data.quotes, trip.quote_id);
+  const {status, driver_id} = event.payload;
+  const trip = resolveTrip(data, event.payload), quote = d.find(data.quotes, trip.quote_id);
   if (!d.transitions[trip.status].includes(status)) d.fail('invalid_transition', 'Unsupported trip state transition.');
   if (status === 'cancelled') d.fail('invalid_event', 'Rider cancellations use the cancellation tool.');
   if (status === 'requested' && Date.parse(event.at) < Date.parse(d.dispatchTime(data, trip))) d.fail('invalid_event', 'Reservation dispatch is not due yet.');

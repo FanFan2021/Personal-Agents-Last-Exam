@@ -57,6 +57,9 @@
               "type": "string",
               "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,99}$"
             },
+            "selector": {
+              "const": "current_unfinished"
+            },
             "status": {
               "enum": [
                 "requested",
@@ -74,9 +77,10 @@
               "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,99}$"
             }
           },
-          "required": [
-            "trip_id",
-            "status"
+          "required": ["status"],
+          "oneOf": [
+            {"required": ["trip_id"]},
+            {"required": ["selector"]}
           ],
           "additionalProperties": false
         }

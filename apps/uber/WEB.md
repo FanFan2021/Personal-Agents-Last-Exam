@@ -3,7 +3,7 @@
 The static passenger interface lives in `gui/` and uses the existing `runtime/web/server.cjs` without host modifications. `contribution/gui.json` declares the optional `pale.web` extension. There is no build step, external font, external map tile request or new client dependency.
 
 - **Plan a ride:** searchable selected pickup/destination locations. Typed text must be resolved to a selected location. Same-place requests and unavailable routes are rejected.
-- **Confirm a ride:** directed route geometry, drive distance/duration, separate pickup ETA, one Standard option, backend fare components and total. Confirmation uses the observed version and an expiring quote.
+- **Confirm a ride:** directed route geometry, drive distance/duration, separate pickup ETA, four ride options, backend fare components and total. Confirmation uses the observed version and an expiring quote.
 - **Current ride:** authorized trip history and driver/status presentation. Polling reads `uber.view.get`; it does not drive dispatch or write state. The driver identity/vehicle presentation is a fixed synthetic demo persona.
 - **Cancel:** read-only preview, explicit fee confirmation and reason. A stale dialog cannot approve a changed fee. Close and reopen it to review current terms.
 - **Activity/receipt:** actual backend trips and receipts. URL query parameters select an existing quote/trip after reload; no business state is stored in localStorage or sessionStorage.
@@ -12,7 +12,7 @@ The static passenger interface lives in `gui/` and uses the existing `runtime/we
 
 The launcher initializes the chosen fixture through Infra only for a new run, starts the shared Web Host and starts `scripts/demo-driver.cjs` separately. The driver's pure `nextAction` maps state to fixed virtual events. Real timers merely pace the demonstration; fare/history timestamps come from the virtual clock. No Infra command or scenario selection is exposed in browser APIs.
 
-Map rendering uses a canvas with frozen OSM roads and the precomputed route polyline. Public route graphics are split by origin; the page requests only the selected origin's geometry. The business state retains directed route metrics for authoritative quotes. The 68-location fixture loads through `env.load_seed`; the minimal manifest fixture stays small for independent conformance tests. All source endpoints remain provisional.
+The map displays a georeferenced USGS Topo JPEG with the precomputed OSRM route polyline and endpoint markers overlaid. [Image credits](gui/credits.txt) cover these maps and four locally stored vehicle photographs. Public route graphics are split by origin; the page requests only the selected origin's geometry. The business state retains directed route metrics for authoritative quotes. The 68-location fixture loads through `env.load_seed`; the minimal manifest fixture stays small for independent conformance tests. All source endpoints remain provisional.
 
 ## Browser evidence
 
