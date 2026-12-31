@@ -12,4 +12,4 @@ The [initial proposal](baseline/proposal.md) described a Chicago pilot. The [upd
 | Reference | [Public website comparison](references/README.md), separate [local workflow checks](WORKFLOWS.md) | Authenticated pages are N/A for layout scoring. |
 | Integration | Browser and Agent MCP share business state. Separate Infra handles seeds, events and reset. | No Calendar, Mail, contacts, driver app or airport integration. |
 
-The local Uber verification excludes the shared LifePack example. Its separate integrity mismatch is documented in the review disposition.
+The [LifePack example](CLEAN_ROOM.md#lifepack-example) uses its pinned dependencies. Uber is tested separately against the public runtime.

@@ -16,4 +16,4 @@ The [ten-city design](../../../proposals/environment/uber.md) and [response to r
 
 Tested source `28fc058051ce851c6fef356f36503ced957dc116` against public baseline `40393ae0b3678ed39435542f184b6b4c48c08ea4`. [Source manifest](runs/ten-city/source-manifest.json) covers 998 files, payload SHA-256 `8c41ba6f86302ec2256455226cc5179e939442b4c55cc4978e6be1f4404bd7c9`. The [retained evidence manifest](runs/ten-city/artifact-manifest.json) covers 170 files. Only one run is published. It includes representative screenshots, full test outcomes and all paired scenario records. Repeated captures and redundant seed snapshots are omitted.
 
-The separate LifePack example manifest was restored to the public baseline as requested. Its dependency hash covers the entire Apps tree, and its integrity check fails with Uber added. The Uber clean-room results do not include the LifePack suite.
+The LifePack example manifest matches upstream. The [separate LifePack check](CLEAN_ROOM.md#lifepack-example) uses the example's pinned Apps revision, as specified by the upstream workflow. The 41 Uber stages above exclude that check.

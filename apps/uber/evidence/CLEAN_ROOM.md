@@ -10,4 +10,21 @@ The script exports the public baseline into two new directories, overlays only t
 
 The [stage report](runs/ten-city/clean-room-report.json) lists commands, timing and relative log paths. The [source manifest](runs/ten-city/source-manifest.json) excludes review evidence to avoid circular hashes. The [artifact manifest](runs/ten-city/artifact-manifest.json) hashes only retained evidence. Full generated screenshots and scratch state stay outside the repository. The publisher verifies a successful run before copying the subset and refuses to overwrite existing evidence.
 
-The separate LifePack dependency lock includes all Apps. Its mismatch after reverting the example manifest is documented in [review disposition](REVIEW_REQUESTS.md).
+## LifePack example
+
+Local results at the integration commit below matched all 101 manifest entries. Node 18.19.1 and 22.24.0 each passed 44 tests, built the example and reproduced all seven expected scripted outcomes. This covers local execution only. Harbor container execution and GitHub Actions remain unverified for this revision.
+
+The [upstream workflow](../../../.github/workflows/lifepack-example.yml) builds this example from the Apps revision specified by the upstream manifest. Running the builder directly on the expanded Apps tree skips this preparation and produces a source integrity mismatch. The [preparation script](../../../tests/lifepack/pinned-sources.cjs) creates a separate Git worktree. The builder still verifies the content hashes. The App runtime workflow checks the Uber package independently.
+
+Use a checkout with full history and a fresh output directory. These commands reproduce the local check at integration commit `ab6f0c820541ecb4dd0a26ee1d2980bc985a7d2e` against upstream `43bb3f3ab2cf2c48863205ce97470c325d1ab6ca`. Run the test and build steps with each supported Node version.
+
+```sh
+sources=.artifacts/lifepack-sources
+example=examples/lifepacks/offer-start-date
+node tests/lifepack/pinned-sources.cjs "$example" --out "$sources" --base 43bb3f3ab2cf2c48863205ce97470c325d1ab6ca --always-pinned pale-apps
+node "$sources/scripts/lifepack/manifest.cjs" "$sources/$example" --check
+node --test "$sources"/tests/lifepack/*.test.cjs
+output=".artifacts/lifepack/offer-start-date-$(node --version)"
+node "$sources/scripts/lifepack/to-harbor.cjs" "$sources/$example/tasks/offer-start-date" --out "$output"
+node "$sources/scripts/lifepack/local-run.cjs" "$output" --check
+```
