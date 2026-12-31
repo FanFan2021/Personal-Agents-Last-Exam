@@ -66,7 +66,11 @@ def main():
             city = row.get('city', row.get('id', 'chicago'))
             captures = row['captures']
             if city != 'chicago':
-                selected = [cap for cap in captures if suite == 'cities' and city == 'boston' and cap['label'] == 'quote']
+                selected = []
+                if city == 'boston' and suite == 'cities':
+                    selected = [cap for cap in captures if cap['label'] == 'quote']
+                if city == 'boston' and suite == 'booking':
+                    selected = [cap for cap in captures if cap == 'boston-mobile-quote.png']
                 row['omitted_capture_count'] = len(captures) - len(selected)
                 row['captures'] = captures = selected
             for cap in captures:
@@ -90,6 +94,7 @@ def main():
              f'[All checks]({prefix}/artifacts/city-scenarios/report.json). The browser books the first directed pair in each pilot. Each case runs again after reset. Both records retain the selected route, trip history, receipt, clock and full state digest. Route validators cover the other directed pairs.', '',
              '| City | Scenario | Receipt (USD) | First run | After reset |', '| --- | --- | ---: | --- | --- |']
     sub = 'artifacts/city-scenarios/'
+    workflow.extend(['## City scenarios', '', '[All scenarios and reset comparisons](MATRIX.md)', ''])
     for case in matrix['cases']:
         assert case['passed'] and case['reset_replay_identical']
         first, second = case['replays']

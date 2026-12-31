@@ -142,9 +142,11 @@
         "Immediate guest ride starts requested without a reservation",
         "No browser errors or external requests"
       ],
-      "captures": [],
+      "captures": [
+        "boston-mobile-quote.png"
+      ],
       "passed": true,
-      "omitted_capture_count": 5
+      "omitted_capture_count": 4
     },
     {
       "city": "washington-dc",

@@ -1,7 +1,7 @@
 {
   "schema": "uber.cities-evidence.v1",
   "app_version": "0.8.0",
-  "captured_at": "2026-12-31T02:09:40.891Z",
+  "captured_at": "2026-12-31T02:27:10.068Z",
   "passed": true,
   "cities": [
     {

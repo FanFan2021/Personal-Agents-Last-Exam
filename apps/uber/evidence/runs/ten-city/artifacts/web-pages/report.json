@@ -1,7 +1,7 @@
 {
   "schema": "uber.web-pages.v1",
   "app_version": "0.8.0",
-  "captured_at": "2026-12-31T02:11:46.806Z",
+  "captured_at": "2026-12-31T02:29:26.819Z",
   "passed": true,
   "checks": [
     "Swapping locations changes both selected inputs",
@@ -23,6 +23,7 @@
     "Browser Back restores the selected quote",
     "Browser Forward restores Activity",
     "Quote reload restores route fields and product",
+    "Mobile map labels provisional stops",
     "Mobile options have no horizontal overflow",
     "Back to a consumed quote opens its existing trip",
     "Selected product is settled exactly once for its accepted quote",

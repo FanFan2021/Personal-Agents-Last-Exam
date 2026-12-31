@@ -1,6 +1,6 @@
 {
   "schema": "uber.city-scenarios.v1",
-  "started_at": "2026-12-31T02:09:40.944Z",
+  "started_at": "2026-12-31T02:27:10.099Z",
   "app_version": "0.8.0",
   "runtime_version": "1.6.0",
   "browser": "141.0.7390.37",
@@ -3528,5 +3528,5 @@
   ],
   "passed_cases": 40,
   "passed_replays": 80,
-  "finished_at": "2026-12-31T02:11:46.571Z"
+  "finished_at": "2026-12-31T02:29:26.555Z"
 }

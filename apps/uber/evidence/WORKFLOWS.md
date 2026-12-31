@@ -2,7 +2,7 @@
 
 Captures are from the simulator. The rider uses browser controls. Infra provides time and driver events. GUI and MCP read the same records.
 
-Source `28fc058051ce851c6fef356f36503ced957dc116`. [Stage log index](runs/ten-city/clean-room-report.json). [Prewritten event script and both receipts](runs/ten-city/artifacts/scenarios.json).
+Source `92330a6b47d724bda55ccce8146b2948d26efaba`. [Stage log index](runs/ten-city/clean-room-report.json). [Prewritten event script and both receipts](runs/ten-city/artifacts/scenarios.json).
 
 ## web-pages
 
@@ -31,6 +31,7 @@ Source `28fc058051ce851c6fef356f36503ced957dc116`. [Stage log index](runs/ten-ci
 - [chicago-mobile-quote.png](runs/ten-city/artifacts/booking/chicago-mobile-quote.png)
 - [chicago-reserved.png](runs/ten-city/artifacts/booking/chicago-reserved.png)
 - [chicago-receipt.png](runs/ten-city/artifacts/booking/chicago-receipt.png)
+- [boston-mobile-quote.png](runs/ten-city/artifacts/booking/boston-mobile-quote.png)
 
 ## requirements
 
@@ -59,6 +60,10 @@ Source `28fc058051ce851c6fef356f36503ced957dc116`. [Stage log index](runs/ten-ci
 - [05-empty-search.png](runs/ten-city/artifacts/history/05-empty-search.png)
 - [06-new-trip.png](runs/ten-city/artifacts/history/06-new-trip.png)
 - [07-reset-history.png](runs/ten-city/artifacts/history/07-reset-history.png)
+
+## City scenarios
+
+[All scenarios and reset comparisons](MATRIX.md)
 
 - [completed / receipt](runs/ten-city/artifacts/city-scenarios/chicago-completed-02-receipt.png)
 - [free-cancellation / cancel-preview](runs/ten-city/artifacts/city-scenarios/chicago-free-cancellation-02-cancel-preview.png)

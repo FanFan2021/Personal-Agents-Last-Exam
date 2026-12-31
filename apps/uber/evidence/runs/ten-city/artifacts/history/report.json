@@ -1,6 +1,6 @@
 {
   "schema": "uber.history-evidence.v1",
-  "captured_at": "2026-12-31T02:11:50.278Z",
+  "captured_at": "2026-12-31T02:29:32.628Z",
   "app_version": "0.8.0",
   "checks": [
     "Documented CLI imports a complete provenance bundle",
