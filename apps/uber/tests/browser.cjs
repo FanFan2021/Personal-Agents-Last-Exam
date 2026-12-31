@@ -46,6 +46,7 @@ async function main() {
         const prefix = (pilot ? 'pilot-' : '') + scenario.id;
         const screenshots = [], captures = [];
         async function shot(label) {
+          await page.waitForFunction(() => document.querySelector('#map').dataset.basemap === 'chicago');
           // Retry scenarios revisit a screen; unique filenames preserve both attempts.
           const file = prefix + '-' + String(captures.length + 1).padStart(2, '0') + '-' + label + '.png';
           await page.screenshot({path: path.join(out, file), fullPage: true}); screenshots.push(file);

@@ -41,7 +41,7 @@ function draw() {
   const scale = Math.min(w / (xRange * 1.7), h / (yRange * 1.8)) * zoom;
   const project = p => [(p[0] - center[0]) * longitudeScale * scale + w / 2 + panX, (center[1] - p[1]) * scale + h * .5 + panY];
   function path(coords) { ctx.beginPath(); coords.forEach((p, i) => { const q = project(p); i ? ctx.lineTo(...q) : ctx.moveTo(...q); }); }
-  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.textAlign = 'center';
   if (basemap) {
     // USGS exports use geographic coordinates. Project both image corners exactly like route vertices.
     const [left, bottom, right, top] = basemap.bbox;

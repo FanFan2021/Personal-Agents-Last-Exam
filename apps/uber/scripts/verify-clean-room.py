@@ -146,17 +146,18 @@ def main():
         stage('candidate-validator', ['node', 'runtime/cli.cjs', 'verify', '--app', 'apps/uber', '--output', '.artifacts/uber/candidate-verification.json'])
         stage('base-validator', ['node', str(base / 'runtime/cli.cjs'), 'verify', '--app', str(candidate / 'apps/uber'),
                                  '--output', str(candidate / '.artifacts/uber/base-verification.json')], cwd=base)
-        stage('browser-smoke', ['node', 'apps/uber/tests/browser.cjs'])
-        stage('browser-pilot', ['node', 'apps/uber/tests/browser.cjs', '--pilot'])
-        stage('launcher', ['node', 'apps/uber/tests/launcher.cjs'])
-        stage('history-integration', ['node', 'apps/uber/tests/history-integration.cjs'])
-        # Each browser suite has a private state directory, output folder and ephemeral ports.
+        # Each suite has private state and ports. Smoke and pilot share one output
+        # folder, so keep those two in sequence. Limit concurrent browser launches.
+        def browser_suite(name):
+            stage(name, ['node', f'apps/uber/tests/{name}.cjs'], timeout=1200)
         with ThreadPoolExecutor(max_workers=3) as pool:
-            jobs = [pool.submit(stage, name, ['node', f'apps/uber/tests/{name}.cjs'], timeout=600)
-                    for name in ('cities-integration', 'booking-integration', 'requirements-integration', 'web-pages')]
+            jobs = [pool.submit(browser_suite, name) for name in (
+                'city-scenarios', 'cities-integration', 'booking-integration',
+                'requirements-integration', 'web-pages', 'history-integration', 'launcher')]
+            stage('browser-smoke', ['node', 'apps/uber/tests/browser.cjs'])
+            stage('browser-pilot', ['node', 'apps/uber/tests/browser.cjs', '--pilot'])
             for job in jobs:
                 job.result()
-        stage('city-scenarios', ['node', 'apps/uber/tests/city-scenarios.cjs'], timeout=1200)
         assert hashes == {name: sha(candidate / name) for name in files}, 'Candidate payload mutated during verification'
         assert hashes == {name: sha(REPO / name) for name in files}, 'Working payload changed during verification'
         report['payload_unchanged'] = True
