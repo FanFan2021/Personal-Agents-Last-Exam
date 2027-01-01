@@ -1,6 +1,6 @@
 # Scope and remaining differences
 
-The [initial proposal](baseline/proposal.md) described a Chicago pilot. The [updated design](../../../proposals/environment/uber.md) proposes ten independent bounded pilots. The [review disposition](REVIEW_REQUESTS.md) identifies the five added cities as an expansion still awaiting review.
+The [initial proposal](baseline/proposal.md) described a Chicago pilot. The [approved design](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/blob/b095b87c82d610e66d340718df225cf37ebb20b2/proposals/environment/uber.md) covers ten independent bounded pilots, including Boston, Washington, D.C., Miami, Dallas and Atlanta. The [approval record](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/476#issuecomment-8273578889) establishes the design scope. The [v1 delivery guide](../V1_DELIVERY.md) maps that scope to implementation evidence and remaining work.
 
 | Rider workflow | Coverage | Limits |
 | --- | --- | --- |

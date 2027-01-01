@@ -1,6 +1,6 @@
 # Uber 0.8.0 review evidence
 
-The [ten-city design](../../../proposals/environment/uber.md) and [response to review](REVIEW_REQUESTS.md) describe the requested account selector, city expansion and remaining decisions. This is local verification. The scope change awaits review.
+The [approval record](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/476#issuecomment-8273578889) covers the [ten-city design](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/blob/b095b87c82d610e66d340718df225cf37ebb20b2/proposals/environment/uber.md), including the account-scoped event selector. See the [v1 delivery guide](../V1_DELIVERY.md) and [responses to reviewer feedback](REVIEW_REQUESTS.md). The results below describe the retained local run. Implementation acceptance is pending.
 
 | Test | Result |
 | --- | --- |

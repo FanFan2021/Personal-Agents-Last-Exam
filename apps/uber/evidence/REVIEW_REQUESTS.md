@@ -1,6 +1,6 @@
 # Review disposition for #476
 
-[Reviewer feedback](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/476#issuecomment-8116267839) covered source revision `34e11ea`. The [proposal](../../../proposals/environment/uber.md) defines account-scoped targeting, failure behavior and the requested rebooking acceptance case. The original feedback accepted five bounded pilots, reservations, guest rides and labelled provisional pickups in principle. The ten-city expansion needs separate scope confirmation.
+[Reviewer feedback](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/476#issuecomment-8116267839) covered revision `34e11ea`. The [revised plan](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/blob/b095b87c82d610e66d340718df225cf37ebb20b2/proposals/environment/uber.md) specifies account-scoped event targeting, failure behavior and a rebooking acceptance case. On January 1, 2027 (UTC), @Chenngzz [approved the complete plan](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/476#issuecomment-8273578889) at `b095b87`, including all ten pilots, reservations, guest rides and labelled provisional pickups.
 
 | Topic | Implementation or evidence |
 | --- | --- |
@@ -13,4 +13,4 @@
 | Sign-in | [Page matrix](references/README.md) marks authenticated screens N/A because the original site requires a signed-in user or live ride. Help pages are manual references only. |
 | Geography and privacy | [Dated public inputs](../data/history/reference-anchors.json) identify real OSM places and road snapshots. [Synthetic histories](HISTORICAL_DATA.md) protect private rider information and support repeatable evaluation. [Curb inventory](CURB_REVIEW.csv) keeps provisional labels. |
 
-No plan approval, production parity or merge acceptance is assumed.
+The [v1 delivery guide](../V1_DELIVERY.md) lists verification steps and remaining work. Implementation acceptance and merge remain pending.

@@ -2,7 +2,7 @@
 
 A runnable PALE App (`0.8.0`, Core API `1.2.0`) with a passenger web interface, shared Agent MCP business tools and **four repeatable offline ride scenarios**, supporting [proposal #476](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/476).
 
-For first-version review, see the [scope differences](evidence/SCOPE.md), [evidence index](evidence/README.md), and [clean-room reproduction](evidence/CLEAN_ROOM.md). These distinguish implemented workflows from proposal gaps and do not claim final acceptance or plan approval.
+The [approved plan](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/476#issuecomment-8273578889) covers ten bounded city pilots. Start with the [v1 delivery guide](V1_DELIVERY.md) for setup, test results, reproducible evidence and remaining work. See the [evidence index](evidence/README.md) for detailed reports.
 
 A [versioned synthetic history dataset](data/history/README.md) now supplies 336 trips, 336 quotes, and 312 receipts across all 24 months of 2025–2026. It supports import, reset, cutoff selection, and GUI/MCP queries. Dated OSM places and roads anchor the public data; see the [history delivery status](evidence/HISTORICAL_DATA.md). Authored documentation and review notes are in English; original multilingual OSM name tags are preserved as source evidence.
 
@@ -114,7 +114,7 @@ Source endpoints retain `bookable: false`. Runtime endpoints have a separate exp
 
 The GUI overlays frozen route graphics on local USGS Topo images. Each map has geographic bounds, an export URL and a checksum in topo.json. See [map and vehicle credits](gui/credits.txt). Rebuild from the retained local source XML with `python3 apps/uber/scripts/build-web-data.py --pilot`; see routing documentation for collecting the source. Generated graphics and the pilot fixture are included, so reproducing the UI does not require the raw download.
 
-Code is MIT. Geographic data and derived road graphics/metrics are © OpenStreetMap contributors, ODbL-1.0; see [OpenStreetMap copyright](https://www.openstreetmap.org/copyright). Dispatch, pickup estimates, drivers and payments are synthetic. There is no real Uber integration. The 2025–2026 history is synthetic and uses dated public geography and awaits human dataset review. Broader ride types, payment failures, verified curb data, product-fidelity review and final delivery evidence remain future work.
+Code is MIT. Geographic data and derived road graphics and metrics are © OpenStreetMap contributors under ODbL 1.0. See [OpenStreetMap copyright](https://www.openstreetmap.org/copyright). Dispatch, pickup estimates, drivers and payments are synthetic. The 2025–2026 history uses dated public geography and synthetic trips. Dataset quality, product fidelity and implementation acceptance remain subject to review. See [scope limits](evidence/SCOPE.md).
 
 ## Reservations and guest riders
 
@@ -124,4 +124,4 @@ See [reservation and guest behavior](BOOKING.md) for MCP examples, time and fee 
 
 ## Rider requirements and driver cancellation
 
-Use **Ride requirements** to set passengers, maximum fare, product preference and an estimated arrival deadline. The backend enforces all supplied constraints. Driver cancellation produces a zero-charge terminal receipt and supports explicit retry. See [rules and tests](REQUIREMENTS.md) and [pending review decisions](evidence/REVIEW_REQUESTS.md).
+Use **Ride requirements** to set passengers, maximum fare, product preference and an estimated arrival deadline. The backend enforces all supplied constraints. Driver cancellation produces a zero-charge terminal receipt and supports explicit retry. See [rules and tests](REQUIREMENTS.md) and [responses to reviewer feedback](evidence/REVIEW_REQUESTS.md).
